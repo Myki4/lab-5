@@ -1,0 +1,108 @@
+from abc import ABC, abstractmethod
+
+
+class Character(ABC):
+    @abstractmethod
+    def get_name(self) -> str: pass
+
+    @abstractmethod
+    def get_strength(self) -> int: pass
+
+    @abstractmethod
+    def get_defense(self) -> int: pass
+
+
+class BaseRace(Character):
+    race = ""
+    base_str = 0
+    base_def = 0
+
+    def __init__(self, name: str):
+        self.name = name
+
+    def get_name(self): return f"{self.race} '{self.name}'"
+
+    def get_strength(self): return self.base_str
+
+    def get_defense(self): return self.base_def
+
+class Human(BaseRace): race, base_str, base_def = "Людина", 10, 10
+
+
+class Troll(BaseRace): race, base_str, base_def = "Троль", 20, 20
+
+
+class Orc(BaseRace): race, base_str, base_def = "Орк", 30, 30
+
+
+class Decorator(Character):
+    suffix, str_bonus, def_bonus = "", 0, 0
+
+    def __init__(self, character: Character):
+        self.c = character
+
+    def get_name(self): return self.c.get_name() + self.suffix
+
+    def get_strength(self): return self.c.get_strength() + self.str_bonus
+
+    def get_defense(self): return self.c.get_defense() + self.def_bonus
+
+
+class Bow(Decorator): suffix, str_bonus = " (з луком)", 15
+
+
+class Sword(Decorator): suffix, str_bonus = " (з мечем)", 25
+
+
+class Mace(Decorator): suffix, str_bonus = " (з булавою)", 30
+
+
+class Dagger(Decorator): suffix, str_bonus = " (з кинджалом)", 10
+
+
+class Axe(Decorator): suffix, str_bonus = " (із сокирою)", 35
+
+
+class Armor(Decorator): suffix, def_bonus = " [в обладунках]", 40
+
+
+class WoodenShield(Decorator): suffix, def_bonus = " [з дер. щитом]", 15
+
+
+class MetalShield(Decorator): suffix, def_bonus = " [з мет. щитом]", 30
+
+
+class GameFacade:
+    def __init__(self):
+        self.chars = []
+
+    def add(self, *characters):
+        self.chars.extend(characters)  
+
+    def analyze_hero(self, hero: Character):
+        print(f"\nПеревірка: {hero.get_name()} (Сила: {hero.get_strength()} | Захист: {hero.get_defense()}) ===")
+
+        # Шукаємо сильніших (в один рядок)
+        stronger = [c.get_name() for c in self.chars if c.get_strength() > hero.get_strength() and c != hero]
+        print(f"Сильніші за нього: {', '.join(stronger) if stronger else 'Немає'}")
+
+        # Перевіряємо удари в циклі
+        for hits in [1, 5, 10]:
+            dmg = hero.get_strength() * hits
+            victims = [c.get_name() for c in self.chars if dmg > c.get_defense() and c != hero]
+            print(f"За {hits} удар(ів) здолає: {', '.join(victims) if victims else 'Нікого'}")
+
+
+if __name__ == "__main__":
+    game = GameFacade()
+
+    peasant = Human("Артур")
+    archer = WoodenShield(Bow(Human("Робін")))
+    troll = MetalShield(Mace(Troll("Грум")))
+    orc_berserk = Axe(Orc("Урук"))
+    orc_tank = MetalShield(Armor(Sword(Orc("Тралл"))))
+
+    game.add(peasant, archer, troll, orc_berserk, orc_tank)
+
+
+    game.analyze_hero(archer)
