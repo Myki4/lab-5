@@ -57,7 +57,6 @@ class Armor(Decorator): suffix, def_bonus = " [в обладунках]", 40
 class MetalShield(Decorator): suffix, def_bonus = " [з мет. щитом]", 30
 
 class CharacterRegistry:
-    """Підсистема зберігання даних"""
 
     def __init__(self):
         self._storage = []
@@ -68,7 +67,6 @@ class CharacterRegistry:
 
 
 class Combat:
-    """Підсистема математичних розрахунків"""
 
     def find_stronger(self, hero, army):
         return [c for c in army if c.get_strength() > hero.get_strength() and c != hero]
@@ -85,11 +83,9 @@ class GameFacade:
         self._engine = Combat()
 
     def create_hero(self, character):
-        """Спрощений метод реєстрації"""
         self._registry.add(character)
 
     def get_combat_report(self, hero):
-        """Єдиний метод для отримання всієї аналітики"""
         army = self._registry.get_all()
 
         print(f"\nАНАЛІЗ ГЕРОЯ: {hero.get_name()}")
